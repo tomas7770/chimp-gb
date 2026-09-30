@@ -5,52 +5,62 @@ ChimpGB is a cross platform Game Boy (DMG) and Game Boy Color (CGB) emulator wri
 [Try a demo in your browser!](https://tomas7770.github.io/chimp-gb-web-demo/)
 
 <picture>
-    <img src="images/screenshot0.png" alt="ChimpGB running Pokemon Crystal">
+    <img src="images/screenshot0.png" alt="ChimpGB running Pokemon Crystal, showing menus">
 </picture>
 <picture>
-    <img src="images/screenshot1.png" alt="ChimpGB running Tetris">
+    <img src="images/screenshot1.png" alt="ChimpGB running Tetris, showing the GB palette editor">
+</picture>
+<picture>
+    <img src="images/screenshot2.png" alt="ChimpGB running Shantae with GBA enhancements">
+</picture>
+<picture>
+    <img src="images/screenshot3.png" alt="ChimpGB running Prehistorik Man">
 </picture>
 
-## Supported platforms
+## Features
 
-- 🪟 Windows
-- 🐧 Linux
-- 🌐 Web (Experimental)
+- Runs on multiple platforms[^1]:
+    - 🪟 Windows
+    - 🐧 Linux
+    - 🌐 Web
+- Supports games using the following MBCs:
+    - MBC1 (except variants with 1 MiB ROM or larger)
+    - MBC3
+    - MBC5
+- M-cycle accurate CPU instruction timings
+- Limited support for mid-scanline effects used by some games (e.g. Prehistorik Man)
+- Battery save and real-time clock support
+- Option to emulate a Game Boy (DMG) or Game Boy Color (CGB) independently of the loaded ROM
+- Save states ([BESS](https://github.com/LIJI32/SameBoy/blob/master/BESS.md) compatible)
+- Adjustable speed
+- Frameskip (auto or manual)
+- Unlocks GBA enhancements on supported games (optional)
+- Loads original or third-party boot ROMs (optional)
+- Customizable Game Boy (DMG) palette
+- Color correction filter for Game Boy Color (CGB) (optional)
+- Integer scaling (optional)
+- Configurable UI scale for high DPI displays
+- Built-in audio volume slider
+- Configurable controls
+- And more!
 
-Other platforms (e.g. macOS) may function but are not tested or officially supported.
+[^1]: Other platforms (e.g. macOS) may function but are not tested or officially supported.
 
-## Development status
+## Compatibility
 
 - Most games should run properly
-
 - Passes 100% of the [Gameboy CPU (Sharp LR35902) Tests](https://github.com/SingleStepTests/GameboyCPUTests)
-
 - Passes 100% of [Blargg's](https://github.com/retrio/gb-test-roms/tree/master) cpu\_instrs, instr\_timing, and mem\_timing tests
-
+    - Includes scripts for automated regression testing
 - Passes [dmg-acid2](https://github.com/mattcurrie/dmg-acid2) and [cgb-acid2](https://github.com/mattcurrie/cgb-acid2) PPU tests
-
-Detailed status:
-
-- All of Game Boy's base hardware is implemented (except Link Cable and Infrared)
-
-- Implemented MBCs:
-
-    - MBC1 (except variants with ROM >= 1 MiB)
-
-    - MBC3
-
-    - MBC5
 
 ## Compiling (desktop)
 
 ChimpGB requires the following tools and libraries to build:
 
 - CMake 3.7 or newer
-
 - C++20 compiler (such as g++)
-
 - Make/Ninja or equivalent
-
 - SDL2
 
 In Linux, these should be available through your distribution's package manager.
@@ -114,19 +124,12 @@ ChimpGB [<rom file>] [-debug]
 ## Default controls
 
 - **D-Pad:** Arrow keys
-
 - **A:** Z
-
 - **B:** X
-
 - **Start:** Enter
-
 - **Select:** Right shift
-
 - **Show menu bar:** Escape
-
 - **Fast Forward:** Tab
-
 - **Fullscreen:** F11
 
 Controls can be changed within the emulator GUI or in the configuration file.
@@ -134,9 +137,7 @@ Controls can be changed within the emulator GUI or in the configuration file.
 ## Saves location
 
 - **Windows:** `C:\Users\username\Saved Games\ChimpGB`
-
 - **Linux:** `$XDG_DATA_HOME/ChimpGB`
-
     - If `$XDG_DATA_HOME` is not set, it defaults to `~/.local/share`.
 
 Note that not all games save data, in which case a save file won't be present.
@@ -144,9 +145,7 @@ Note that not all games save data, in which case a save file won't be present.
 ## Config location
 
 - **Windows:** `C:\Users\username\AppData\Local\ChimpGB\ChimpGB.ini`
-
 - **Linux:** `$XDG_CONFIG_HOME/ChimpGB/ChimpGB.ini`
-
     - If `$XDG_CONFIG_HOME` is not set, it defaults to `~/.config`.
 
 ## References
@@ -154,35 +153,20 @@ Note that not all games save data, in which case a save file won't be present.
 This is a non-exhaustive list of references used in the development of this emulator. It mostly consists of technical documentation about Game Boy hardware, and useful tests that ensure the correctness of the emulator.
 
 - [Game Boy Pan Docs](https://gbdev.io/pandocs/)
-
 - [Game Boy: Complete Technical Reference](https://gekkio.fi/files/gb-docs/gbctr.pdf)
-
 - [RGBDS CPU opcode reference](https://rgbds.gbdev.io/docs/v0.9.3/gbz80.7)
-
 - [Game Boy CPU internals](https://gist.github.com/SonoSooS/c0055300670d678b5ae8433e20bea595)
-
 - [The Cycle-Accurate Game Boy Docs](https://raw.githubusercontent.com/geaz/emu-gameboy/master/docs/The%20Cycle-Accurate%20Game%20Boy%20Docs.pdf)
-
 - [Gameboy sound hardware](https://gbdev.gg8.se/wiki/articles/Gameboy_sound_hardware)
-
 - [MBC3 RTC save format](https://bgb.bircd.org/rtcsave.html)
-
 - [Near's Respite - Color Emulation](https://saveweb.github.io/near.sh/articles/video/color-emulation.html)
-
 - [BESS – Best Effort Save State](https://github.com/LIJI32/SameBoy/blob/master/BESS.md)
-
 - [Gameboy CPU (Sharp LR35902) Tests](https://github.com/SingleStepTests/GameboyCPUTests)
-
 - [Blargg's Gameboy hardware test ROMs](https://github.com/retrio/gb-test-roms)
-
 - [Gameboy Doctor](https://github.com/robert/gameboy-doctor)
-
 - [dmg-acid2](https://github.com/mattcurrie/dmg-acid2)
-
 - [cgb-acid2](https://github.com/mattcurrie/cgb-acid2)
-
 - [Mooneye Test Suite](https://github.com/Gekkio/mooneye-test-suite/)
-
 - [MBC3 RTC test ROM](https://github.com/aaaaaa123456789/rtc3test)
 
 ## Credits
