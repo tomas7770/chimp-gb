@@ -77,7 +77,7 @@ void PPU::writeBGP(uint8_t value)
     if (mMode == Draw)
     {
         int column = (mGameboy->cycleCounter - mDrawStartCycle) * 2;
-        mBGPWrites[column] = value;
+        mBGPWrites[column + (256 - 160) / 2] = value;
     }
 }
 
@@ -286,7 +286,7 @@ void PPU::eventDrawEnd()
         bool bgEnable = mLCD->LCDC & LCD::LCDC_FLAG_BG_WINDOW_ENABLE;
         if (mGameboy->inCGBMode() || bgEnable)
         {
-            if ((mLCD->LCDC & LCD::LCDC_FLAG_WINDOW_ENABLE) && mWYTriggered && mLCD->WX - 7 < LCD::SCREEN_W)
+            if ((mLCD->LCDC & LCD::LCDC_FLAG_WINDOW_ENABLE) && mWYTriggered && mLCD->WX - 7 < 160)
             {
                 mLCD->windowLineCounter++;
             }
@@ -582,10 +582,11 @@ void PPU::updateScreenPixels(int pixelY)
     {
         mBGTileCache.clear();
         int bgEndX = LCD::SCREEN_W;
-        if ((mLCD->LCDC & LCD::LCDC_FLAG_WINDOW_ENABLE) && mWYTriggered && mLCD->WX - 7 < LCD::SCREEN_W)
+        uint8_t WX = mLCD->WX + (256 - 160) / 2;
+        if ((mLCD->LCDC & LCD::LCDC_FLAG_WINDOW_ENABLE) && mWYTriggered && mLCD->WX - 7 < 160)
         {
             mLCD->windowLineCounter++;
-            bgEndX = mLCD->WX - 7;
+            bgEndX = WX - 7;
         }
 
         // Background
@@ -599,14 +600,15 @@ void PPU::updateScreenPixels(int pixelY)
         {
             tileMapAddr = TILE_MAP_0_ADDR;
         }
-        uint16_t tileIdAddr = tileMapAddr + (mLCD->SCX / TILE_LENGTH) + TILE_MAP_LENGTH * (y / TILE_LENGTH);
+        uint8_t SCX = mLCD->SCX - (256 - 160) / 2;
+        uint16_t tileIdAddr = tileMapAddr + (SCX / TILE_LENGTH) + TILE_MAP_LENGTH * (y / TILE_LENGTH);
         uint8_t tileId = vram[tileIdAddr];
         uint8_t attributes = vram[tileIdAddr + VRAM_BANK_SIZE];
-        drawBGTileRow(tileId, attributes, mLCD->SCX % TILE_LENGTH, TILE_LENGTH - 1, y % TILE_LENGTH,
+        drawBGTileRow(tileId, attributes, SCX % TILE_LENGTH, TILE_LENGTH - 1, y % TILE_LENGTH,
                       0, pixelY, systemType, cgbMode);
-        for (int pixelX = TILE_LENGTH - mLCD->SCX % TILE_LENGTH; pixelX < bgEndX; pixelX += TILE_LENGTH)
+        for (int pixelX = TILE_LENGTH - SCX % TILE_LENGTH; pixelX < bgEndX; pixelX += TILE_LENGTH)
         {
-            tileIdAddr = tileMapAddr + ((mLCD->SCX + pixelX) % 256 / TILE_LENGTH) + TILE_MAP_LENGTH * (y / TILE_LENGTH);
+            tileIdAddr = tileMapAddr + ((SCX + pixelX) % 256 / TILE_LENGTH) + TILE_MAP_LENGTH * (y / TILE_LENGTH);
             tileId = vram[tileIdAddr];
             attributes = vram[tileIdAddr + VRAM_BANK_SIZE];
             int tileEnd = std::min(TILE_LENGTH - 1, bgEndX - pixelX - 1);
@@ -635,7 +637,7 @@ void PPU::updateScreenPixels(int pixelY)
         }
         for (int pixelX = std::max(0, bgEndX); pixelX < LCD::SCREEN_W; pixelX += TILE_LENGTH)
         {
-            tileIdAddr = tileMapAddr + ((pixelX - mLCD->WX + 7) / TILE_LENGTH) + TILE_MAP_LENGTH * (y / TILE_LENGTH);
+            tileIdAddr = tileMapAddr + ((pixelX - WX + 7) / TILE_LENGTH) + TILE_MAP_LENGTH * (y / TILE_LENGTH);
             tileId = vram[tileIdAddr];
             attributes = vram[tileIdAddr + VRAM_BANK_SIZE];
             int tileEnd = std::min(TILE_LENGTH - 1, LCD::SCREEN_W - pixelX - 1);
@@ -670,6 +672,7 @@ void PPU::updateScreenPixels(int pixelY)
                 int i = spritesInScanline.at(j);
                 // Only x is checked because y was already checked during OAM scan
                 int x = oam[i + 1] - 8; // Byte 1: x+8 (value=0 means x=-8)
+                x += (256 - 160) / 2;
                 if (pixelX < x || pixelX >= x + 8)
                 {
                     continue;

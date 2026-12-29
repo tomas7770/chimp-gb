@@ -6,7 +6,7 @@
 
 struct LCD
 {
-    static constexpr int SCREEN_W = 160;
+    static constexpr int SCREEN_W = 256;
     static constexpr int SCREEN_H = 144;
 
     // The values of this enum match exactly the DMG color indices. Do not change the order.
